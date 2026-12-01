@@ -33,6 +33,12 @@ def add_entry(entries, subject, minutes, note=""):
     entries.append(entry)
     return entry
 
+def delete_entry(entries, number):
+    """Удаляет запись по номеру (нумерация с 1, как в списке)."""
+    if number < 1 or number > len(entries):
+        raise ValueError(f"Нет записи с номером {number}")
+    return entries.pop(number - 1)
+
 
 def total_by_subject(entries):
     """Считает общее количество минут по каждой теме."""
@@ -57,6 +63,8 @@ def main():
     p_add.add_argument("--note", default="", help="заметка")
 
     sub.add_parser("list", help="показать все занятия")
+    p_del = sub.add_parser("delete", help="удалить занятие по номеру")
+    p_del.add_argument("number", type=int, help="номер из команды list")
     sub.add_parser("stats", help="показать итоги по темам")
 
     args = parser.parse_args()
@@ -75,7 +83,17 @@ def main():
             print("Пока нет записей.")
         for e in entries:
             note = f" ({e['note']})" if e["note"] else ""
-            print(f"{e['date']}  {e['subject']}  {format_minutes(e['minutes'])}{note}")
+            for number, e in enumerate(entries, start=1):
+             note = f" ({e['note']})" if e["note"] else ""
+            print(f"{number}. {e['date']}  {e['subject']}  {format_minutes(e['minutes'])}{note}")
+    elif args.command == "delete":
+        try:
+            removed = delete_entry(entries, args.number)
+        except ValueError as err:
+            print(f"Ошибка: {err}")
+            return
+        save_log(entries)
+        print(f"Удалено: {removed['subject']}, {format_minutes(removed['minutes'])}")
     elif args.command == "stats":
         totals = total_by_subject(entries)
         if not totals:
