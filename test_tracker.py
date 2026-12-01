@@ -1,4 +1,4 @@
-import pytest
+from tracker import add_entry, delete_entry, format_minutes, total_by_subject
 
 from tracker import add_entry, format_minutes, total_by_subject
 
@@ -26,3 +26,17 @@ def test_totals():
 def test_format_minutes():
     assert format_minutes(45) == "45 мин"
     assert format_minutes(90) == "1 ч 30 мин"
+
+def test_delete_entry():
+    entries = []
+    add_entry(entries, "Python", 30)
+    add_entry(entries, "Git", 15)
+    delete_entry(entries, 1)
+    assert len(entries) == 1
+    assert entries[0]["subject"] == "Git"
+
+
+def test_delete_bad_number():
+    with pytest.raises(ValueError):
+        delete_entry([], 1)
+        
